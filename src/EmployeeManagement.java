@@ -25,7 +25,8 @@ public class EmployeeManagement {
     private static void addEmployee() throws InvalidEmployeeException{
         System.out.println("Type: 1) Full-time  2) Part-time  3) Manager");
         System.out.println("Type: ");
-        int type = in.nextInt();
+        EmployeePosition position = EmployeePosition.choosePos(in.nextInt());
+
         System.out.println("ID: ");
         int id = in.nextInt();
 
@@ -35,15 +36,15 @@ public class EmployeeManagement {
         String name = in.nextLine();
 
         Employee e;
-        switch (type) {
-            case 1:
+        switch (position) {
+            case FULL_TIME:
             {
                 System.out.println("Monthly salary: ");
                 double monthlySalary = in.nextDouble();
                 e = new FullTimeEmployee(id, name, monthlySalary);
                 break;
             }
-            case 2:
+            case PART_TIME:
             {
                 System.out.println("Hourly rate: ");
                 double hourlyRate = in.nextDouble();
@@ -52,7 +53,7 @@ public class EmployeeManagement {
                 e = new PartTimeEmployee(id, name, hourlyRate, hoursWorked);
                 break;
             }
-            case 3:
+            case MANAGER:
             {
                 System.out.println("Monthly salary: ");
                 double monthlySalary = in.nextDouble();
@@ -62,7 +63,7 @@ public class EmployeeManagement {
                 break;
             }
             default:
-                throw new InvalidEmployeeException.InvalidInputException("Invalid employee type: " + type);
+                throw new InvalidEmployeeException.InvalidInputException("Invalid employee type: " + position);
         }
         service.add(e);
         System.out.println("Employee added.");
@@ -90,6 +91,7 @@ public class EmployeeManagement {
         System.out.println("ID to update: ");
         int id = in.nextInt();
         Employee e = service.find(id);
+        System.out.println(e);
 
         in.nextLine();
 

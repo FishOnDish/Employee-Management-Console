@@ -1,3 +1,5 @@
+import exceptions.InvalidEmployeeException;
+
 public enum EmployeePosition {
     FULL_TIME("Full-Time"),
     PART_TIME("Part-Time"),
@@ -13,6 +15,16 @@ public enum EmployeePosition {
 
     public String getPosition() {
         return position;
+    }
+
+    // Method to select position
+    public static EmployeePosition choosePos(int choice) throws InvalidEmployeeException{
+        return switch (choice) {
+            case 1 -> FULL_TIME;
+            case 2 -> PART_TIME;
+            case 3 -> MANAGER;
+            default -> throw new InvalidEmployeeException.InvalidInputException("Invalid employee type: " + choice);
+        };
     }
 
     @Override
