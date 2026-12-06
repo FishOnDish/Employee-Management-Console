@@ -7,7 +7,6 @@ abstract class Employee {
     private final int id;
     private String name;
 
-
     protected Employee(int id, String name) throws InvalidEmployeeException {
         if(id <= 0){
             throw new InvalidEmployeeException.InvalidInputException("ID must be a positive number!");
@@ -21,6 +20,7 @@ abstract class Employee {
         return id;
     }
 
+    //Don't delete, may use in the future
     public String getName() {
         return name;
     }
@@ -55,10 +55,6 @@ class FullTimeEmployee extends Employee{
 
     //Getters
 
-    public double getMonthlySalary() {
-        return monthlySalary;
-    }
-
     @Override
     public String getPosition() {
         return "Full-Time";
@@ -85,14 +81,8 @@ class PartTimeEmployee extends Employee{
 
     public PartTimeEmployee(int id, String name, double hourlyRate, double hoursWorked) throws InvalidEmployeeException{
         super(id, name);
-        if(hourlyRate < 0){
-            throw new InvalidEmployeeException.InvalidInputException("Hourly rate cannot be negative!");
-        }
-        if(hoursWorked < 0 || hoursWorked > 744){
-            throw new InvalidEmployeeException.InvalidInputException("Hours worked must be between 0 and 744!");
-        }
-        this.hourlyRate = hourlyRate;
-        this.hoursWorked = hoursWorked;
+        setHourlyRate(hourlyRate);
+        setHoursWorked(hoursWorked);
     }
 
     //Add a function to compute monthly salary and get position
@@ -106,6 +96,21 @@ class PartTimeEmployee extends Employee{
     public String getPosition() {
         return "Part-Timer";
     }
+
+    // Setter for hourly rate and hourly worked
+    public void setHourlyRate (double hourlyRate) throws InvalidEmployeeException{
+        if(hourlyRate < 0){
+            throw new InvalidEmployeeException.InvalidInputException("Hourly rate cannot be negative!");
+        }
+        this.hourlyRate = hourlyRate;
+    }
+
+    public void setHoursWorked (double hoursWorked) throws InvalidEmployeeException{
+        if(hoursWorked < 0 || hoursWorked > 744){
+            throw new InvalidEmployeeException.InvalidInputException("Hours worked must be between 0 and 744!");
+        }
+        this.hoursWorked = hoursWorked;
+    }
 }
 
 class Manager extends FullTimeEmployee{
@@ -113,10 +118,7 @@ class Manager extends FullTimeEmployee{
 
     public Manager(int id, String name, double monthlySalary, double bonus) throws InvalidEmployeeException{
         super(id, name, monthlySalary);
-        if(bonus < 0){
-            throw new InvalidEmployeeException.InvalidInputException("Bonus cannot be negative!");
-        }
-        this.bonus = bonus;
+        setBonus(bonus);
     }
 
     //Add a function to compute monthly salary and get position
@@ -129,6 +131,15 @@ class Manager extends FullTimeEmployee{
     @Override
     public String getPosition() {
         return "Manager";
+    }
+
+    // Setter for bonus
+
+    public void setBonus(double bonus) throws InvalidEmployeeException {
+        if(bonus < 0){
+            throw new InvalidEmployeeException.InvalidInputException("Bonus cannot be negative!");
+        }
+        this.bonus = bonus;
     }
 }
 
