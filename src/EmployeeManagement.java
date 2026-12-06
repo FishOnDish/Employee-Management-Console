@@ -140,6 +140,7 @@ public class EmployeeManagement {
                         break;
                     case 0:
                         running = false;
+                        break; //Bug: No break fix
                     default:
                         System.out.println("Unknown option. Pick a number from the menu.");
                         break;

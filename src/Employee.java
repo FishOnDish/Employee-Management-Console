@@ -6,13 +6,15 @@ import exceptions.InvalidEmployeeException.*;
 abstract class Employee {
     private final int id;
     private String name;
+    private final EmployeePosition position;
 
-    protected Employee(int id, String name) throws InvalidEmployeeException {
+    protected Employee(int id, String name, EmployeePosition position) throws InvalidEmployeeException {
         if(id <= 0){
             throw new InvalidEmployeeException.InvalidInputException("ID must be a positive number!");
         }
         this.id = id;
         this.name = name;
+        this.position = position;
     }
 
     //Getters
@@ -25,7 +27,9 @@ abstract class Employee {
         return name;
     }
 
-    public abstract String getPosition();
+    public EmployeePosition getPosition(){
+        return position;
+    }
 
     public abstract double getSalary();
 
@@ -40,7 +44,7 @@ abstract class Employee {
 
     @Override
     public String toString() {
-        return String.format("%-6d %-20s %-12s %,12.2f", id, name, getPosition(), getSalary());
+        return String.format("%-6d %-20s %-12s %,12.2f", id, name, position.getPosition(), getSalary());
     }
 
 }
@@ -48,17 +52,17 @@ abstract class Employee {
 class FullTimeEmployee extends Employee{
     private double monthlySalary;
 
-    public FullTimeEmployee(int id, String name, double monthlySalary) throws InvalidEmployeeException{
-        super(id, name);
+    //A protected constructor so that the manager can pass its own position up
+    protected FullTimeEmployee(int id, String name, double monthlySalary) throws InvalidEmployeeException{
+        this(id, name, monthlySalary, EmployeePosition.FULL_TIME);
+    }
+
+    public FullTimeEmployee(int id, String name, double monthlySalary, EmployeePosition position) throws InvalidEmployeeException{
+        super(id, name, position);
         setMonthlySalary(monthlySalary);
     }
 
     //Getters
-
-    @Override
-    public String getPosition() {
-        return "Full-Time";
-    }
 
     @Override
     public double getSalary() {
@@ -80,7 +84,7 @@ class PartTimeEmployee extends Employee{
     private double hoursWorked;
 
     public PartTimeEmployee(int id, String name, double hourlyRate, double hoursWorked) throws InvalidEmployeeException{
-        super(id, name);
+        super(id, name, EmployeePosition.PART_TIME);
         setHourlyRate(hourlyRate);
         setHoursWorked(hoursWorked);
     }
@@ -90,11 +94,6 @@ class PartTimeEmployee extends Employee{
     @Override
     public double getSalary() {
         return hourlyRate * hoursWorked;
-    }
-
-    @Override
-    public String getPosition() {
-        return "Part-Timer";
     }
 
     // Setter for hourly rate and hourly worked
@@ -117,7 +116,7 @@ class Manager extends FullTimeEmployee{
     private double bonus;
 
     public Manager(int id, String name, double monthlySalary, double bonus) throws InvalidEmployeeException{
-        super(id, name, monthlySalary);
+        super(id, name, monthlySalary, EmployeePosition.MANAGER);
         setBonus(bonus);
     }
 
@@ -128,10 +127,6 @@ class Manager extends FullTimeEmployee{
         return super.getSalary() + bonus;
     }
 
-    @Override
-    public String getPosition() {
-        return "Manager";
-    }
 
     // Setter for bonus
 
