@@ -173,4 +173,62 @@ class EmployeeService{
         }
         return total;
     }
+
+    // Group by position using Map<key, List>
+    public Map<EmployeePosition, List<Employee>> groupByPosition(){
+        Map<EmployeePosition, List<Employee>> groups = new EnumMap<>(EmployeePosition.class);
+        for(Employee e : employees.values()){
+            EmployeePosition position = e.getPosition();
+
+            // Create an empty list for the first employee in this position
+            if(!groups.containsKey(position)){
+                groups.put(position, new ArrayList<>());
+            }
+
+            //Add the employee to group
+            groups.get(position).add(e);
+        }
+
+        return groups;
+    }
+
+    public List<Employee> sortedBySalary(){
+        List<Employee> sortedList = new ArrayList<>(employees.values());
+
+        //Collections.sort(sortedList,Comparator.comparingDouble(Employee::getSalary).reversed());
+        sortedList.sort(Comparator.comparingDouble(Employee::getSalary).reversed());
+
+        return sortedList;
+    }
+
+    // Show unique name
+    public Set<String> uniqueName(){
+        Set<String> uniqueSetName = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        // CASE_INSENSITIVE_ORDER can be used for case-insensitive sorting
+
+        for(Employee e: employees.values()){
+            uniqueSetName.add(e.getName());
+        }
+
+        return uniqueSetName;
+    }
+
+    //Dequeue can be added and remove from both side, faster than linked list, unlimited size
+    private final Queue<Integer> payQueue = new ArrayDeque<>();
+
+    public void queueForPayment(int id) throws InvalidEmployeeException{
+        find(id);
+        if(payQueue.contains(id)){
+            throw new InvalidInputException("ID " + id + " is already in queue!");
+        }
+        payQueue.offer(id);
+    }
+
+    public Employee payNext() throws InvalidEmployeeException {
+        Integer id = payQueue.poll(); // null if empty
+        if (id == null) {
+            throw new InvalidEmployeeException.EmptyQueueException(); // unchecked
+        }
+        return find(id);
+    }
 }

@@ -22,4 +22,10 @@ public class InvalidEmployeeException extends Exception{
             super("No employee found with ID: " + id + "!");
         }
     }
+
+    public static class EmptyQueueException extends RuntimeException {
+        public EmptyQueueException() {
+            super("The payment queue is empty!");
+        }
+    }
 }

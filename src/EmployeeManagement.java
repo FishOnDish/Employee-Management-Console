@@ -191,6 +191,26 @@ public class EmployeeManagement {
                     case 6:
                         System.out.print("Total monthly payroll: " + service.totalPayroll());
                         break;
+                    case 7:
+                        service.groupByPosition().forEach((position, employeesList) -> {
+                            System.out.println("== " + position + " (" + employeesList.size() + ")");
+                            employeesList.forEach(System.out::println);
+                        });
+                        break;
+                    case 8:
+                        service.sortedBySalary().forEach(System.out::println);
+                        break;
+                    case 9:
+                        System.out.println(service.uniqueName());
+                        break;
+                    case 10:
+                        System.out.println("ID to queue: ");
+                        service.queueForPayment(in.nextInt());
+                        System.out.println("Queued.");
+                        break;
+                    case 11:
+                        System.out.println("Paid: " + service.payNext());
+                        break;
                     case 0:
                         running = false;
                         break; //Bug: No break fix
@@ -201,6 +221,11 @@ public class EmployeeManagement {
             } catch (InvalidEmployeeException e) {
                 //Expected errors: show a message and continue
                 System.out.println("Error: " + e.getMessage());
+            } catch (EmptyQueueException e) {
+                System.out.println("Error: " + e.getMessage());
+            } catch (InputMismatchException e) {
+                System.out.println("Error: please enter a valid number.");
+                in.nextLine(); // discard the bad input
             } catch (NoSuchElementException e){
                 System.out.println("Input closed. Exiting.");
                 running = false;
