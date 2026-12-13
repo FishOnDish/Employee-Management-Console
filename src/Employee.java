@@ -44,7 +44,7 @@ abstract class Employee {
 
     @Override
     public String toString() {
-        return String.format("%-6d %-20s %-12s %,12.2f", id, name, position.getPosition(), getSalary());
+        return String.format("%-6d %-20s %-12s %,12.2f", id, name, position.getPositionInString(), getSalary());
     }
 
 }

@@ -13,7 +13,7 @@ public enum EmployeePosition {
 
     //Getter
 
-    public String getPosition() {
+    public String getPositionInString() {
         return position;
     }
 

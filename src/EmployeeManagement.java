@@ -9,15 +9,24 @@ public class EmployeeManagement {
     private static final EmployeeService service = new EmployeeService();
 
     //Console - UI
+    //Main menu
     private static void printMenu(){
         System.out.println("""
                 1. Add employee
                 2. List employees
                 3. Search by ID
-                4. Update employee name
+                4. Update employee
                 5. Remove employee
                 6. Show total payroll
                 0. Exit""");
+    }
+
+    //Update menu
+    private static void printUpdateMenu(){
+        System.out.println("""
+                1. Update name
+                2. Update Salary
+                0. Return""");
     }
 
     //Console - Actions
@@ -66,6 +75,7 @@ public class EmployeeManagement {
                 throw new InvalidEmployeeException.InvalidInputException("Invalid employee type: " + position);
         }
         service.add(e);
+        //System.out.println(service.DisplayInfo());
         System.out.println("Employee added.");
     }
 
@@ -86,19 +96,60 @@ public class EmployeeManagement {
         System.out.println(e);
     }
 
-    //Update name
-    private static void updateName() throws InvalidEmployeeException{
+    //Update employee
+    private static void updateEmployee() throws InvalidEmployeeException{
         System.out.println("ID to update: ");
         int id = in.nextInt();
         Employee e = service.find(id);
         System.out.println(e);
 
+        printUpdateMenu();
         in.nextLine();
-
-        System.out.println("New name: ");
-        String newName = in.nextLine();
-        e.setName(newName);
-        System.out.println("Name updated!");
+        int choice = in.nextInt();
+        switch (choice) {
+            case 1:
+                System.out.println("New name: ");
+                in.nextLine();
+                String newName = in.nextLine();
+                e.setName(newName);
+                System.out.println("Name updated!");
+                break;
+            case 2:
+                System.out.println("New salary");
+                switch(e.getPosition()){
+                    case FULL_TIME:
+                        FullTimeEmployee newFullTimeE = (FullTimeEmployee) e;
+                        System.out.println("New monthly salary: ");
+                        double newMonthlySalary = in.nextDouble();
+                        newFullTimeE.setMonthlySalary(newMonthlySalary);
+                        break;
+                    case PART_TIME:
+                        PartTimeEmployee newPartTimeE = (PartTimeEmployee) e;
+                        System.out.println("New hourly rate: ");
+                        double newRate = in.nextDouble();
+                        System.out.println("New hours worked: ");
+                        double newHours = in.nextDouble();
+                        newPartTimeE.setHourlyRate(newRate);
+                        newPartTimeE.setHoursWorked(newHours);
+                        break;
+                    case MANAGER:
+                        Manager newManager = (Manager) e;
+                        System.out.println("New monthly salary: ");
+                        double newMaSalary = in.nextDouble();
+                        System.out.println("New bonus: ");
+                        double newBonus = in.nextDouble();
+                        newManager.setMonthlySalary(newMaSalary);
+                        newManager.setBonus(newBonus);
+                        break;
+                }
+                System.out.println("Salary updated: " + e);
+                break;
+            case 0:
+                System.out.println("Return to main menu");
+                break;
+            default:
+                System.out.println("Unknown option. Pick a number from the menu.");
+        }
     }
 
     //Remove employee
@@ -132,7 +183,7 @@ public class EmployeeManagement {
                         searchEmployee();
                         break;
                     case 4:
-                        updateName();
+                        updateEmployee();
                         break;
                     case 5:
                         removeEmployee();
