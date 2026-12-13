@@ -9,15 +9,24 @@ public class EmployeeManagement {
     private static final EmployeeService service = new EmployeeService();
 
     //Console - UI
+    //Main menu
     private static void printMenu(){
         System.out.println("""
                 1. Add employee
                 2. List employees
                 3. Search by ID
-                4. Update employee name
+                4. Update employee
                 5. Remove employee
                 6. Show total payroll
                 0. Exit""");
+    }
+
+    //Update menu
+    private static void printUpdateMenu(){
+        System.out.println("""
+                1. Update name
+                2. Update Salary
+                0. Return""");
     }
 
     //Console - Actions
@@ -25,7 +34,8 @@ public class EmployeeManagement {
     private static void addEmployee() throws InvalidEmployeeException{
         System.out.println("Type: 1) Full-time  2) Part-time  3) Manager");
         System.out.println("Type: ");
-        int type = in.nextInt();
+        EmployeePosition position = EmployeePosition.choosePos(in.nextInt());
+
         System.out.println("ID: ");
         int id = in.nextInt();
 
@@ -35,15 +45,15 @@ public class EmployeeManagement {
         String name = in.nextLine();
 
         Employee e;
-        switch (type) {
-            case 1:
+        switch (position) {
+            case FULL_TIME:
             {
                 System.out.println("Monthly salary: ");
                 double monthlySalary = in.nextDouble();
                 e = new FullTimeEmployee(id, name, monthlySalary);
                 break;
             }
-            case 2:
+            case PART_TIME:
             {
                 System.out.println("Hourly rate: ");
                 double hourlyRate = in.nextDouble();
@@ -52,7 +62,7 @@ public class EmployeeManagement {
                 e = new PartTimeEmployee(id, name, hourlyRate, hoursWorked);
                 break;
             }
-            case 3:
+            case MANAGER:
             {
                 System.out.println("Monthly salary: ");
                 double monthlySalary = in.nextDouble();
@@ -62,9 +72,10 @@ public class EmployeeManagement {
                 break;
             }
             default:
-                throw new InvalidEmployeeException.InvalidInputException("Invalid employee type: " + type);
+                throw new InvalidEmployeeException.InvalidInputException("Invalid employee type: " + position);
         }
         service.add(e);
+        //System.out.println(service.DisplayInfo());
         System.out.println("Employee added.");
     }
 
@@ -85,18 +96,60 @@ public class EmployeeManagement {
         System.out.println(e);
     }
 
-    //Update name
-    private static void updateName() throws InvalidEmployeeException{
+    //Update employee
+    private static void updateEmployee() throws InvalidEmployeeException{
         System.out.println("ID to update: ");
         int id = in.nextInt();
         Employee e = service.find(id);
+        System.out.println(e);
 
+        printUpdateMenu();
         in.nextLine();
-
-        System.out.println("New name: ");
-        String newName = in.nextLine();
-        e.setName(newName);
-        System.out.println("Name updated!");
+        int choice = in.nextInt();
+        switch (choice) {
+            case 1:
+                System.out.println("New name: ");
+                in.nextLine();
+                String newName = in.nextLine();
+                e.setName(newName);
+                System.out.println("Name updated!");
+                break;
+            case 2:
+                System.out.println("New salary");
+                switch(e.getPosition()){
+                    case FULL_TIME:
+                        FullTimeEmployee newFullTimeE = (FullTimeEmployee) e;
+                        System.out.println("New monthly salary: ");
+                        double newMonthlySalary = in.nextDouble();
+                        newFullTimeE.setMonthlySalary(newMonthlySalary);
+                        break;
+                    case PART_TIME:
+                        PartTimeEmployee newPartTimeE = (PartTimeEmployee) e;
+                        System.out.println("New hourly rate: ");
+                        double newRate = in.nextDouble();
+                        System.out.println("New hours worked: ");
+                        double newHours = in.nextDouble();
+                        newPartTimeE.setHourlyRate(newRate);
+                        newPartTimeE.setHoursWorked(newHours);
+                        break;
+                    case MANAGER:
+                        Manager newManager = (Manager) e;
+                        System.out.println("New monthly salary: ");
+                        double newMaSalary = in.nextDouble();
+                        System.out.println("New bonus: ");
+                        double newBonus = in.nextDouble();
+                        newManager.setMonthlySalary(newMaSalary);
+                        newManager.setBonus(newBonus);
+                        break;
+                }
+                System.out.println("Salary updated: " + e);
+                break;
+            case 0:
+                System.out.println("Return to main menu");
+                break;
+            default:
+                System.out.println("Unknown option. Pick a number from the menu.");
+        }
     }
 
     //Remove employee
@@ -130,7 +183,7 @@ public class EmployeeManagement {
                         searchEmployee();
                         break;
                     case 4:
-                        updateName();
+                        updateEmployee();
                         break;
                     case 5:
                         removeEmployee();
@@ -138,8 +191,29 @@ public class EmployeeManagement {
                     case 6:
                         System.out.print("Total monthly payroll: " + service.totalPayroll());
                         break;
+                    case 7:
+                        service.groupByPosition().forEach((position, employeesList) -> {
+                            System.out.println("== " + position + " (" + employeesList.size() + ")");
+                            employeesList.forEach(System.out::println);
+                        });
+                        break;
+                    case 8:
+                        service.sortedBySalary().forEach(System.out::println);
+                        break;
+                    case 9:
+                        System.out.println(service.uniqueName());
+                        break;
+                    case 10:
+                        System.out.println("ID to queue: ");
+                        service.queueForPayment(in.nextInt());
+                        System.out.println("Queued.");
+                        break;
+                    case 11:
+                        System.out.println("Paid: " + service.payNext());
+                        break;
                     case 0:
                         running = false;
+                        break; //Bug: No break fix
                     default:
                         System.out.println("Unknown option. Pick a number from the menu.");
                         break;
@@ -147,6 +221,11 @@ public class EmployeeManagement {
             } catch (InvalidEmployeeException e) {
                 //Expected errors: show a message and continue
                 System.out.println("Error: " + e.getMessage());
+            } catch (EmptyQueueException e) {
+                System.out.println("Error: " + e.getMessage());
+            } catch (InputMismatchException e) {
+                System.out.println("Error: please enter a valid number.");
+                in.nextLine(); // discard the bad input
             } catch (NoSuchElementException e){
                 System.out.println("Input closed. Exiting.");
                 running = false;
