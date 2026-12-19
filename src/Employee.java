@@ -56,11 +56,25 @@ abstract class Employee {
         this.name = name;
     }
 
+    //Method to convert information to string
     @Override
     public String toString() {
         return String.format("%-6d %-20s %-12s %-12s %,12.2f", id, name, position.getPositionInString(), hireDate.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")), getSalary());
     }
 
+    //CSV: built common column for csv
+    public final String toCSV(){
+        return String.join(",",
+                position.name(), //Get the name of the enum and convert it to string
+                String.valueOf(id),
+                EmployeeCSV.escape(name),
+                hireDate.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")),
+                csvExtraColumn()
+                );
+    }
+
+    //Abstract to include extra column from each position
+    protected abstract String csvExtraColumn();
 }
 
 class FullTimeEmployee extends Employee{
@@ -83,6 +97,10 @@ class FullTimeEmployee extends Employee{
         return monthlySalary;
     }
 
+    public double getMonthlySalary(){
+        return monthlySalary;
+    }
+
     //Setters
 
     public void setMonthlySalary(double monthlySalary) throws InvalidEmployeeException {
@@ -90,6 +108,11 @@ class FullTimeEmployee extends Employee{
             throw  new InvalidEmployeeException.InvalidInputException("Salary cannot be negative!");
         }
         this.monthlySalary = monthlySalary;
+    }
+
+    @Override
+    protected String csvExtraColumn() {
+        return monthlySalary + ",,,";
     }
 }
 
@@ -110,6 +133,14 @@ class PartTimeEmployee extends Employee{
         return hourlyRate * hoursWorked;
     }
 
+    public double getHourlyRate(){
+        return hourlyRate;
+    }
+
+    public double getHoursWorked() {
+        return hoursWorked;
+    }
+
     // Setter for hourly rate and hourly worked
     public void setHourlyRate (double hourlyRate) throws InvalidEmployeeException{
         if(hourlyRate < 0){
@@ -123,6 +154,11 @@ class PartTimeEmployee extends Employee{
             throw new InvalidEmployeeException.InvalidInputException("Hours worked must be between 0 and 744!");
         }
         this.hoursWorked = hoursWorked;
+    }
+
+    @Override
+    protected String csvExtraColumn() {
+        return "," + hourlyRate + "," + hoursWorked + ",";
     }
 }
 
@@ -141,6 +177,10 @@ class Manager extends FullTimeEmployee{
         return super.getSalary() + bonus;
     }
 
+    public double getBonus() {
+        return bonus;
+    }
+    //super class Full time employee already have a getter for monthly salary
 
     // Setter for bonus
 
@@ -149,6 +189,12 @@ class Manager extends FullTimeEmployee{
             throw new InvalidEmployeeException.InvalidInputException("Bonus cannot be negative!");
         }
         this.bonus = bonus;
+    }
+
+    // MUST override: otherwise a manager is exported as full-time and the bonus is lost
+    @Override
+    protected String csvExtraColumn() {
+        return getMonthlySalary() + ",,," + bonus;
     }
 }
 

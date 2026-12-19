@@ -1,3 +1,5 @@
+import java.io.IOException;
+import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -28,6 +30,8 @@ public class EmployeeManagement {
                 11. Paid user from pay queue (employee in queue will be paid in order)
                 12. List of employee hired after date
                 13. Employee list sorted by working year
+                14. Export Employee list to a .CSV file
+                15. Import Employee list from a .CSV file
                 0. Exit""");
     }
 
@@ -241,6 +245,23 @@ public class EmployeeManagement {
                     case 13:
                         service.sortedByWorkedYears().forEach(System.out::println);
                         break;
+                    case 14: {
+                        System.out.println("Export to file (e.g. employees.csv): ");
+                        in.nextLine(); // consume leftover newline from the menu choice
+                        Path out = Path.of(in.nextLine());
+                        EmployeeCSV.exportCSV(service.DisplayInfo(), out);
+                        System.out.println("Exported " + service.DisplayInfo().size() + " employees.");
+                        break;
+                    }
+                    case 15: {
+                        System.out.println("Import from file: ");
+                        in.nextLine();
+                        Path src = Path.of(in.nextLine());
+                        List<String> errors = EmployeeCSV.importCSV(src, service);
+                        System.out.println("Import finished. " + errors.size() + " line(s) skipped.");
+                        errors.forEach(System.out::println);
+                        break;
+                    }
                     case 0:
                         running = false;
                         break; //Bug: No break fix
@@ -261,6 +282,8 @@ public class EmployeeManagement {
                 running = false;
             } catch (DateTimeParseException e) {
                 System.out.println("Error: date must be in dd-MM-yyyy format (e.g. 15-03-2004).");
+            }catch (IOException e) {
+                System.out.println("File error: " + e.getMessage());
             }catch (Exception e) {
                 //Just to be sure in case unexpected thing happen
                 System.out.println("Unexpected error: " + e);
